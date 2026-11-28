@@ -1,0 +1,16 @@
+{
+  "name": "@gpstag/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic game engine, sync protocol and mesh relay shared by the app and Cloud Functions.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

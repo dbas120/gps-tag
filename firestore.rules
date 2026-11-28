@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// Data model
+//   codes/{code}                      join code -> gameId
+//   games/{gameId}                    GameDoc (see packages/core/src/firestoreDoc.ts)
+//   games/{gameId}/events/{seq}       committed events (ordered log)
+//   games/{gameId}/intents/{id}       player actions awaiting the coordinator
+//   games/{gameId}/locations/{uid}    live positions, readable only per visibility rules
+//   users/{uid}                       profile, push token; users/{uid}/history/* per-game stats
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function gameAt(gid) { return get(/databases/$(database)/documents/games/$(gid)).data; }
+    function isHunterRole(role) { return role in ['tagger', 'infected', 'seeker']; }
+    function teamOfRole(role) { return isHunterRole(role) ? 'hunters' : 'prey'; }
+    function member(g) { return uid() in g.state.players; }
+
+    function viewerKind(g) {
+      let me = g.state.players[uid()];
+      return me.status == 'active' ? teamOfRole(me.role) : 'spectator';
+    }
+
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.hostId == uid()
+        && request.resource.data.keys().hasOnly(['gameId', 'hostId', 'createdAt']);
+    }
+
+    match /games/{gid} {
+      // Game ids are random UUIDs; knowing one is how invites work.
+      allow get: if signedIn();
+
+      // New online games start empty in the lobby. Host-coordinated games that started offline
+      // may be mirrored to the cloud later, already in progress, by their host.
+      allow create: if signedIn()
+        && request.resource.data.hostId == uid()
+        && request.resource.data.state.hostId == uid()
+        && request.resource.data.state.id == gid
+        && (
+          (request.resource.data.state.seq == 0 && request.resource.data.state.phase == 'lobby')
+          || request.resource.data.coordination == 'host'
+        );
+
+      // Cloud-coordinated games are only written by the Cloud Function (admin SDK bypasses rules).
+      // Host-coordinated games are written by the current host, and only forward in sequence.
+      allow update: if signedIn()
+        && resource.data.coordination == 'host'
+        && request.resource.data.coordination == 'host'
+        && resource.data.state.hostId == uid()
+        && request.resource.data.state.id == gid
+        && request.resource.data.state.seq > resource.data.state.seq;
+
+      match /events/{seq} {
+        allow read: if signedIn() && member(gameAt(gid));
+        allow create: if signedIn()
+          && gameAt(gid).coordination == 'host'
+          && gameAt(gid).state.hostId == uid();
+      }
+
+      match /intents/{iid} {
+        allow create: if signedIn()
+          && request.resource.data.id == iid
+          && request.resource.data.gameId == gid
+          && request.resource.data.from == uid()
+          && request.resource.data.status == 'pending';
+        // Senders may watch their own intents for rejections (queries must filter on from == uid).
+        allow read: if signedIn() && resource.data.from == uid();
+        // In host-coordinated games the host consumes the queue.
+        allow list, update: if signedIn()
+          && gameAt(gid).coordination == 'host'
+          && gameAt(gid).state.hostId == uid();
+      }
+
+      match /locations/{pid} {
+        allow create, update: if signedIn()
+          && pid == uid()
+          && request.resource.data.playerId == uid()
+          && member(gameAt(gid))
+          && gameAt(gid).state.players[uid()].status == 'active'
+          && request.resource.data.team == teamOfRole(gameAt(gid).state.players[uid()].role);
+        allow delete: if signedIn() && pid == uid();
+        allow read: if signedIn() && (
+          pid == uid()
+          || (member(gameAt(gid)) && resource.data.team in gameAt(gid).vis[viewerKind(gameAt(gid))])
+        );
+      }
+    }
+
+    match /users/{owner} {
+      allow read, write: if signedIn() && owner == uid();
+      match /{rest=**} {
+        allow read, write: if signedIn() && owner == uid();
+      }
+    }
+  }
+}
