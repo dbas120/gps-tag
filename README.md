@@ -106,12 +106,16 @@ is just one path going quiet while another keeps working. Nothing restarts. The 
    cp .firebaserc.example .firebaserc   # set your project id
    npx firebase-tools deploy --only firestore:rules,firestore:indexes,functions
    ```
-4. Build a development client. The app uses native modules, so it will not run in Expo Go:
+4. Build the app. It uses native modules, so it will not run in Expo Go. The `preview` profile in
+   `app/eas.json` makes a standalone app you install directly (an APK on Android; ad-hoc on iPhone,
+   which needs an Apple Developer account and the iPhone registered with `eas device:create`):
    ```bash
    cd app
-   npx expo run:android      # or: npx expo run:ios
-   # or in the cloud: npx eas-cli@latest build --profile development
+   npx eas-cli@latest build --platform android --profile preview
+   npx eas-cli@latest build --platform ios --profile preview
    ```
+   `.env` is not uploaded to cloud builds, so set the token there with
+   `npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_MAPBOX_TOKEN --value pk.… --visibility plaintext`.
 
 Local backend: `npx firebase-tools emulators:start` and set `EXPO_PUBLIC_USE_FIREBASE_EMULATORS=1`.
 

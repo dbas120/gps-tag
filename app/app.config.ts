@@ -12,17 +12,16 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   ios: {
-    bundleIdentifier: 'app.gpstag',
+    bundleIdentifier: 'com.dbas120.gpstag',
     supportsTablet: false,
     infoPlist: {
       NSLocalNetworkUsageDescription:
         'GPS Tag finds and talks to nearby players on the same Wi-Fi so you can play without internet.',
       UIBackgroundModes: ['location', 'remote-notification'],
     },
-    associatedDomains: ['applinks:gpstag.app'],
   },
   android: {
-    package: 'app.gpstag',
+    package: 'com.dbas120.gpstag',
     adaptiveIcon: {
       backgroundColor: '#0B57D0',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -45,14 +44,6 @@ const config: ExpoConfig = {
       'ACCESS_NETWORK_STATE',
       'POST_NOTIFICATIONS',
       'VIBRATE',
-    ],
-    intentFilters: [
-      {
-        action: 'VIEW',
-        autoVerify: true,
-        data: [{ scheme: 'https', host: 'gpstag.app', pathPrefix: '/join' }],
-        category: ['BROWSABLE', 'DEFAULT'],
-      },
     ],
   },
   plugins: [
