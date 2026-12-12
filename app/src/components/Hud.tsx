@@ -86,7 +86,10 @@ export function TopBar({
             {mode.label} · {Math.round(clock.radiusM)} m
           </Text>
           <Text style={{ fontSize: 15, color: t.text, fontWeight: '700' }} numberOfLines={1}>
-            {prey} {prey === 1 ? mode.preyLabel : mode.preyPlural} · {hunters} {hunters === 1 ? mode.hunterLabel : mode.hunterPlural}
+            {prey} {prey === 1 ? mode.preyLabel : mode.preyPlural} left
+          </Text>
+          <Text style={{ fontSize: 12, color: t.textMuted, fontWeight: '600' }} numberOfLines={1}>
+            {hunters} {hunters === 1 ? mode.hunterLabel : mode.hunterPlural}
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 4 }}>

@@ -46,14 +46,17 @@ export function circleRing(center: LatLng, radiusM: number, steps = 96): [number
 
 /** Polygon covering the visible world with the circle cut out — used to shade out-of-bounds. */
 export function outsideMask(center: LatLng, radiusM: number): GeoJSONPolygon {
-  const world: [number, number][] = [
-    [-180, -85],
-    [180, -85],
-    [180, 85],
-    [-180, 85],
-    [-180, -85],
+  // A large box rather than the whole world: world-spanning polygons can be dropped when tiled.
+  // GeoJSON winding: outer ring counter-clockwise, hole clockwise (circleRing already is).
+  const [[w, s], [e, n]] = circleBounds(center, Math.max(radiusM * 20, 20_000));
+  const outer: [number, number][] = [
+    [w, s],
+    [e, s],
+    [e, n],
+    [w, n],
+    [w, s],
   ];
-  return { type: 'Polygon', coordinates: [world, circleRing(center, radiusM).reverse()] };
+  return { type: 'Polygon', coordinates: [outer, circleRing(center, radiusM)] };
 }
 
 export function circlePolygon(center: LatLng, radiusM: number): GeoJSONPolygon {

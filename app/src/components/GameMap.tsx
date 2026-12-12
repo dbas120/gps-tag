@@ -179,7 +179,7 @@ export const GameMap = forwardRef<GameMapHandle, Props>(function GameMap(p, ref)
 
       {p.showBoundary !== false && (
         <Mapbox.ShapeSource id="oob" shape={mask}>
-          <Mapbox.FillLayer id="oob-fill" style={{ fillColor: t.dark ? '#000000' : '#202124', fillOpacity: t.dark ? 0.45 : 0.3 }} />
+          <Mapbox.FillLayer id="oob-fill" style={{ fillColor: t.dark ? '#000000' : '#202124', fillOpacity: t.dark ? 0.55 : 0.42 }} />
         </Mapbox.ShapeSource>
       )}
       {finalRing && (

@@ -3,7 +3,7 @@ import { checkBoundary, OutOfBoundsTracker } from '../src/boundary';
 import { ClockSync, gameClock, radiusAt } from '../src/clock';
 import { defaultConfig, speedToFinishBy, validateConfig } from '../src/config';
 import { commitIntent } from '../src/coordinator';
-import { destination, distanceM } from '../src/geo';
+import { destination, distanceM, outsideMask } from '../src/geo';
 import { createGame } from '../src/reducer';
 import { canSee, visibilityMatrix } from '../src/visibility';
 import { parseInvite, inviteUrl, makeJoinCode } from '../src/codes';
@@ -83,6 +83,12 @@ describe('circle', () => {
     s = act(s, 'h', { type: 'resume' }, PLAY + 200_000);
     expect(gameClock(s, PLAY + 210_000).radiusM).toBeCloseTo(290);
     expect(gameClock(s, PLAY + 210_000).remainingMs).toBe(s.config.durationSec * 1000 - 110_000);
+  });
+  it('out-of-bounds mask is a world ring with a clockwise hole (renders as a hole, not a fill)', () => {
+    const area = (r: [number, number][]) => r.slice(0, -1).reduce((a, [x1, y1], i) => a + (x1 * r[i + 1][1] - r[i + 1][0] * y1), 0) / 2;
+    const [world, hole] = outsideMask(C, 300).coordinates;
+    expect(area(world)).toBeGreaterThan(0);
+    expect(area(hole)).toBeLessThan(0);
   });
   it('geo helpers are consistent', () => {
     const p = destination(C, 250, 37);
