@@ -1,9 +1,17 @@
 {
   "name": "gps-tag",
   "private": true,
-  "workspaces": ["packages/*", "app", "functions"],
+  "workspaces": [
+    "packages/*",
+    "app",
+    "functions"
+  ],
   "scripts": {
     "test": "npm run test -w @gpstag/core",
-    "typecheck": "npm run typecheck -w @gpstag/core && npm run typecheck -w app && npm run typecheck -w functions"
+    "typecheck": "npm run typecheck -w @gpstag/core && npm run typecheck -w app && npm run typecheck -w functions",
+    "postinstall": "patch-package"
+  },
+  "devDependencies": {
+    "patch-package": "^8.0.1"
   }
 }
