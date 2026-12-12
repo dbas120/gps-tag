@@ -6,6 +6,7 @@ const NEARBY_SERVICE = 'gpstag';
 const config: ExpoConfig = {
   name: 'GPS Tag',
   slug: 'gps-tag',
+  owner: 'dbas120s-team',
   scheme: 'gpstag',
   version: '1.0.0',
   orientation: 'portrait',
@@ -87,7 +88,7 @@ const config: ExpoConfig = {
       appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID ?? '',
     },
     useEmulators: process.env.EXPO_PUBLIC_USE_FIREBASE_EMULATORS === '1',
-    eas: { projectId: process.env.EAS_PROJECT_ID },
+    eas: { projectId: '586478f1-1aaa-473f-ae0c-a3411dac6b72' },
   },
 };
 
